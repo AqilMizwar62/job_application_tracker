@@ -118,3 +118,9 @@ npm run dev
 | `GET` | `/api/applications/:id/media/:mediaId` | View or download an attached file (local stream or S3 presigned URL) |
 | `DELETE` | `/api/applications/:id/media/:mediaId` | Delete an attached media file |
 | `POST` | `/api/applications/import` | Merge or replace applications from JSON/CSV |
+
+## Deployment (AWS 3-Tier)
+
+This project is pre-configured for **CloudFront + S3 (React UI) + EC2 (Express.js) + RDS (MySQL with SSL) + Private S3 Media Bucket (IAM Role + presigned URLs)**.
+
+See [AWS_DEPLOY.md](AWS_DEPLOY.md) for the complete step-by-step deployment guide.

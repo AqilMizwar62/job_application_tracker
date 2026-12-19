@@ -293,23 +293,23 @@ export function ApplicationTable({
                         )}
                       </div>
                       {mediaList.length > 0 && (
-                    <a
-                      href={mediaList[0].url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="tabular-nums inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium"
-                      style={{
-                        backgroundColor: 'var(--bg-control)',
-                        color: 'var(--ink-secondary)',
-                      }}
-                    >
-                      <PaperclipIcon size={12} />
-                      <span>
-                        {mediaList.length} {mediaList.length === 1 ? 'file' : 'files'}
-                      </span>
-                    </a>
-                  )}
-                  {app.jobUrl && (
+                        <a
+                          href={mediaList[0].url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="tabular-nums inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-medium"
+                          style={{
+                            backgroundColor: 'var(--bg-control)',
+                            color: 'var(--ink-secondary)',
+                          }}
+                        >
+                          <PaperclipIcon size={12} />
+                          <span>
+                            {mediaList.length} {mediaList.length === 1 ? 'file' : 'files'}
+                          </span>
+                        </a>
+                      )}
+                      {app.jobUrl && (
                         <a
                           href={app.jobUrl}
                           target="_blank"

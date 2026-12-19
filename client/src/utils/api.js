@@ -1,3 +1,28 @@
+const API_BASE = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+
+export function resolveApiUrl(path) {
+  if (!path) return path;
+  if (/^https?:\/\//i.test(path)) return path;
+  return API_BASE ? `${API_BASE}${path}` : path;
+}
+
+function normalizeMediaItem(item) {
+  if (!item || typeof item !== 'object') return item;
+  return {
+    ...item,
+    url: resolveApiUrl(item.url),
+  };
+}
+
+function normalizeApplication(app) {
+  if (!app || typeof app !== 'object') return app;
+  const mediaList = Array.isArray(app.media) ? app.media : [];
+  return {
+    ...app,
+    media: mediaList.map(normalizeMediaItem),
+  };
+}
+
 export class ApiError extends Error {
   constructor(message, status, details) {
     super(message);
@@ -11,7 +36,7 @@ async function requestJson(url, init) {
   let response;
   const isFormData = init?.body instanceof FormData;
   try {
-    response = await fetch(url, {
+    response = await fetch(resolveApiUrl(url), {
       ...init,
       headers: {
         ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
@@ -20,7 +45,7 @@ async function requestJson(url, init) {
     });
   } catch {
     throw new ApiError(
-      'Cannot reach the Express.js API server at http://localhost:4000. Make sure both the backend and MySQL are running (npm run dev).',
+      'Cannot reach the Express.js API server. Make sure both the backend and MySQL are running.',
       0,
     );
   }
@@ -47,7 +72,7 @@ async function requestJson(url, init) {
 
 export async function fetchApplications() {
   const data = await requestJson('/api/applications');
-  return data.applications;
+  return (data.applications ?? []).map(normalizeApplication);
 }
 
 export async function createApplication(input) {
@@ -55,7 +80,7 @@ export async function createApplication(input) {
     method: 'POST',
     body: JSON.stringify(input),
   });
-  return data.application;
+  return normalizeApplication(data.application);
 }
 
 export async function updateApplication(id, input) {
@@ -63,7 +88,7 @@ export async function updateApplication(id, input) {
     method: 'PUT',
     body: JSON.stringify(input),
   });
-  return data.application;
+  return normalizeApplication(data.application);
 }
 
 export async function updateApplicationStage(id, stage) {
@@ -74,7 +99,7 @@ export async function updateApplicationStage(id, stage) {
       body: JSON.stringify({ stage }),
     },
   );
-  return data.application;
+  return normalizeApplication(data.application);
 }
 
 export async function deleteApplication(id) {
@@ -95,7 +120,7 @@ export async function uploadApplicationMedia(applicationId, files) {
       body: formData,
     },
   );
-  return data.media;
+  return (data.media ?? []).map(normalizeMediaItem);
 }
 
 export async function deleteApplicationMedia(applicationId, mediaId) {
@@ -113,8 +138,12 @@ export async function clearSampleApplications() {
 }
 
 export async function importApplicationsToApi(applications, mode) {
-  return requestJson('/api/applications/import', {
+  const data = await requestJson('/api/applications/import', {
     method: 'POST',
     body: JSON.stringify({ mode, applications }),
   });
+  return {
+    ...data,
+    applications: (data.applications ?? []).map(normalizeApplication),
+  };
 }
