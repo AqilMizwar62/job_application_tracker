@@ -11,10 +11,12 @@ import {
   clearSampleApplications,
   createApplication,
   deleteApplication,
+  deleteApplicationMedia,
   fetchApplications,
   importApplicationsToApi,
   updateApplication,
   updateApplicationStage,
+  uploadApplicationMedia,
 } from './utils/api.js';
 import { Header } from './components/Header.jsx';
 import { Toolbar } from './components/Toolbar.jsx';
@@ -89,21 +91,54 @@ export default function App() {
     void loadFromApi();
   }, [loadFromApi]);
 
-  async function handleSaveApplication(input, existingId) {
+  async function handleSaveApplication(input, existingId, mediaChanges) {
     setIsMutating(true);
     setActionError(null);
+    const queuedFiles = mediaChanges?.queuedFiles ?? [];
+    const removedMediaIds = mediaChanges?.removedMediaIds ?? [];
+
     try {
+      let savedApp;
       if (existingId) {
-        const updated = await updateApplication(existingId, input);
-        setApplications((prev) =>
-          prev.map((item) => (item.id === existingId ? updated : item)),
-        );
-        setAnnouncement(`Updated ${updated.role} at ${updated.company}.`);
+        savedApp = await updateApplication(existingId, input);
       } else {
-        const created = await createApplication(input);
-        setApplications((prev) => [created, ...prev]);
-        setAnnouncement(`Added ${created.role} at ${created.company}.`);
+        savedApp = await createApplication(input);
       }
+
+      const currentMedia = Array.isArray(savedApp.media) ? savedApp.media : [];
+      const keptMedia = currentMedia.filter(
+        (m) => !removedMediaIds.includes(m.id),
+      );
+
+      for (const mediaId of removedMediaIds) {
+        await deleteApplicationMedia(savedApp.id, mediaId);
+      }
+
+      let uploadedMedia = [];
+      if (queuedFiles.length > 0) {
+        uploadedMedia = await uploadApplicationMedia(savedApp.id, queuedFiles);
+      }
+
+      const finalApp = {
+        ...savedApp,
+        media: [...keptMedia, ...uploadedMedia],
+      };
+
+      setApplications((prev) =>
+        existingId
+          ? prev.map((item) => (item.id === existingId ? finalApp : item))
+          : [finalApp, ...prev],
+      );
+
+      const mediaNote =
+        uploadedMedia.length > 0
+          ? ` with ${uploadedMedia.length} ${uploadedMedia.length === 1 ? 'file' : 'files'}`
+          : '';
+      setAnnouncement(
+        existingId
+          ? `Updated ${finalApp.role} at ${finalApp.company}${mediaNote}.`
+          : `Added ${finalApp.role} at ${finalApp.company}${mediaNote}.`,
+      );
       setAppModalState((prev) => ({ ...prev, isOpen: false, editing: null }));
     } catch (err) {
       const message =
@@ -305,7 +340,7 @@ export default function App() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6"
+        className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-8"
       >
         <div role="status" aria-live="polite" className="sr-only">
           {announcement}
@@ -314,9 +349,8 @@ export default function App() {
         {actionError && (
           <div
             role="alert"
-            className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded border px-4 py-3 text-xs font-medium"
+            className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-xs font-medium"
             style={{
-              borderColor: 'var(--stage-rejected-ink)',
               backgroundColor: 'var(--stage-rejected-bg)',
               color: 'var(--stage-rejected-ink)',
             }}
@@ -325,11 +359,8 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActionError(null)}
-              className="rounded border px-2.5 py-1 text-xs font-semibold"
-              style={{
-                borderColor: 'var(--stage-rejected-ink)',
-                color: 'var(--stage-rejected-ink)',
-              }}
+              className="btn-ghost px-2.5 py-1 text-xs font-semibold"
+              style={{ color: 'var(--stage-rejected-ink)' }}
             >
               Dismiss
             </button>
@@ -400,18 +431,29 @@ export default function App() {
       </main>
 
       <footer
-        className="border-t px-4 py-4 text-xs sm:px-6"
+        className="border-t px-4 py-6 sm:px-8"
         style={{
           borderColor: 'var(--border-subtle)',
           color: 'var(--ink-secondary)',
         }}
       >
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2">
-          <span>
-            Connected to Express.js API + MySQL database. Export JSON or CSV anytime for backup.
-          </span>
+        <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-2 text-center">
+          <p
+            lang="ar"
+            dir="rtl"
+            className="font-arabic text-xl leading-loose sm:text-2xl"
+            style={{ color: 'var(--ink-primary)' }}
+          >
+            رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ
+          </p>
+          <p className="max-w-lg text-xs" style={{ color: 'var(--ink-secondary)' }}>
+            "My Lord, indeed I am in need of whatever good You send down to me." (Al-Qasas 28:24)
+          </p>
           {announcement && (
-            <span className="font-medium" style={{ color: 'var(--ink-primary)' }}>
+            <span
+              className="mt-1 text-xs font-medium"
+              style={{ color: 'var(--ink-primary)' }}
+            >
               {announcement}
             </span>
           )}
@@ -422,10 +464,13 @@ export default function App() {
         isOpen={appModalState.isOpen}
         initialData={appModalState.editing}
         defaultStage={appModalState.defaultStage}
+        isSaving={isMutating}
         onClose={() =>
           setAppModalState((prev) => ({ ...prev, isOpen: false, editing: null }))
         }
-        onSave={(input, existingId) => void handleSaveApplication(input, existingId)}
+        onSave={(input, existingId, mediaChanges) =>
+          void handleSaveApplication(input, existingId, mediaChanges)
+        }
       />
 
       <DataTransferModal

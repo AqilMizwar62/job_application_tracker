@@ -1,7 +1,17 @@
 import crypto from 'node:crypto';
 import { Router } from 'express';
+import multer from 'multer';
 import { formatMysqlError, pool } from '../db.js';
-import { mapRowToApplication } from '../mappers.js';
+import { mapRowToApplication, mapRowToMedia } from '../mappers.js';
+import {
+  MAX_MEDIA_FILE_SIZE,
+  MAX_MEDIA_FILES_PER_REQUEST,
+  deleteMediaFile,
+  isAllowedMediaType,
+  sanitizeFileName,
+  sendMediaFile,
+  uploadMediaFile,
+} from '../storage.js';
 import {
   isValidHttpUrl,
   normalizeStage,
@@ -10,6 +20,70 @@ import {
 } from '../validation.js';
 
 export const applicationsRouter = Router();
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: MAX_MEDIA_FILE_SIZE,
+    files: MAX_MEDIA_FILES_PER_REQUEST,
+  },
+  fileFilter: (_req, file, cb) => {
+    if (!isAllowedMediaType(file.mimetype)) {
+      const err = new Error(
+        `Unsupported file type "${file.mimetype || 'unknown'}". Allowed: JPG, PNG, WebP, GIF, PDF, DOC, DOCX, TXT.`,
+      );
+      err.status = 400;
+      cb(err);
+      return;
+    }
+    cb(null, true);
+  },
+});
+
+function handleMediaUploadMiddleware(req, res, next) {
+  upload.array('files', MAX_MEDIA_FILES_PER_REQUEST)(req, res, (err) => {
+    if (!err) {
+      next();
+      return;
+    }
+    if (err instanceof multer.MulterError) {
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        res.status(400).json({ error: 'Each file must be 10 MB or smaller.' });
+        return;
+      }
+      if (err.code === 'LIMIT_FILE_COUNT') {
+        res.status(400).json({
+          error: `You can upload up to ${MAX_MEDIA_FILES_PER_REQUEST} files at once.`,
+        });
+        return;
+      }
+      res.status(400).json({ error: err.message });
+      return;
+    }
+    res.status(err.status ?? 400).json({ error: err.message || 'Upload failed.' });
+  });
+}
+
+async function attachMediaToApplications(connOrPool, appRows) {
+  if (appRows.length === 0) return [];
+  const ids = appRows.map((row) => row.id);
+  const placeholders = ids.map(() => '?').join(', ');
+
+  const [mediaRows] = await connOrPool.query(
+    `SELECT * FROM application_media WHERE application_id IN (${placeholders}) ORDER BY created_at ASC`,
+    ids,
+  );
+
+  const grouped = new Map();
+  for (const mediaRow of mediaRows) {
+    const mapped = mapRowToMedia(mediaRow);
+    const list = grouped.get(mediaRow.application_id) ?? [];
+    list.push(mapped);
+    grouped.set(mediaRow.application_id, list);
+  }
+
+  return appRows.map((row) => mapRowToApplication(row, grouped.get(row.id) ?? []));
+}
 
 applicationsRouter.get('/health', async (_req, res) => {
   try {
@@ -56,7 +130,8 @@ applicationsRouter.get('/applications', async (req, res, next) => {
       params,
     );
 
-    res.json({ applications: rows.map(mapRowToApplication) });
+    const applications = await attachMediaToApplications(pool, rows);
+    res.json({ applications });
   } catch (error) {
     next(error);
   }
@@ -100,8 +175,9 @@ applicationsRouter.post('/applications', async (req, res, next) => {
     const [rows] = await pool.query('SELECT * FROM applications WHERE id = ?', [
       id,
     ]);
+    const [application] = await attachMediaToApplications(pool, rows);
 
-    res.status(201).json({ application: mapRowToApplication(rows[0]) });
+    res.status(201).json({ application });
   } catch (error) {
     next(error);
   }
@@ -147,8 +223,9 @@ applicationsRouter.put('/applications/:id', async (req, res, next) => {
     const [rows] = await pool.query('SELECT * FROM applications WHERE id = ?', [
       id,
     ]);
+    const [application] = await attachMediaToApplications(pool, rows);
 
-    res.json({ application: mapRowToApplication(rows[0]) });
+    res.json({ application });
   } catch (error) {
     next(error);
   }
@@ -179,16 +256,150 @@ applicationsRouter.patch('/applications/:id/stage', async (req, res, next) => {
     const [rows] = await pool.query('SELECT * FROM applications WHERE id = ?', [
       id,
     ]);
+    const [application] = await attachMediaToApplications(pool, rows);
 
-    res.json({ application: mapRowToApplication(rows[0]) });
+    res.json({ application });
   } catch (error) {
     next(error);
   }
 });
 
+/* Media endpoints */
+applicationsRouter.post(
+  '/applications/:id/media',
+  handleMediaUploadMiddleware,
+  async (req, res, next) => {
+    try {
+      const applicationId = String(req.params.id ?? '').trim();
+      const [appRows] = await pool.query(
+        'SELECT id FROM applications WHERE id = ?',
+        [applicationId],
+      );
+      if (appRows.length === 0) {
+        res.status(404).json({ error: 'Application not found.' });
+        return;
+      }
+
+      const files = Array.isArray(req.files) ? req.files : [];
+      if (files.length === 0) {
+        res.status(400).json({ error: 'Please select at least one file to upload.' });
+        return;
+      }
+
+      const savedMedia = [];
+      for (const file of files) {
+        const stored = await uploadMediaFile({
+          applicationId,
+          originalName: file.originalname,
+          mimeType: file.mimetype,
+          buffer: file.buffer,
+        });
+
+        const mediaId = crypto.randomUUID();
+        const displayName = sanitizeFileName(file.originalname);
+
+        await pool.query(
+          `INSERT INTO application_media
+            (id, application_id, file_name, mime_type, file_size, storage_driver, storage_key)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          [
+            mediaId,
+            applicationId,
+            displayName,
+            file.mimetype,
+            file.size,
+            stored.storageDriver,
+            stored.storageKey,
+          ],
+        );
+
+        const [mediaRows] = await pool.query(
+          'SELECT * FROM application_media WHERE id = ?',
+          [mediaId],
+        );
+        savedMedia.push(mapRowToMedia(mediaRows[0]));
+      }
+
+      res.status(201).json({ media: savedMedia });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+applicationsRouter.get(
+  '/applications/:id/media/:mediaId',
+  async (req, res, next) => {
+    try {
+      const applicationId = String(req.params.id ?? '').trim();
+      const mediaId = String(req.params.mediaId ?? '').trim();
+      const [rows] = await pool.query(
+        'SELECT * FROM application_media WHERE id = ? AND application_id = ?',
+        [mediaId, applicationId],
+      );
+
+      if (rows.length === 0) {
+        res.status(404).json({ error: 'Media file not found.' });
+        return;
+      }
+
+      await sendMediaFile(res, rows[0]);
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+applicationsRouter.delete(
+  '/applications/:id/media/:mediaId',
+  async (req, res, next) => {
+    try {
+      const applicationId = String(req.params.id ?? '').trim();
+      const mediaId = String(req.params.mediaId ?? '').trim();
+      const [rows] = await pool.query(
+        'SELECT * FROM application_media WHERE id = ? AND application_id = ?',
+        [mediaId, applicationId],
+      );
+
+      if (rows.length === 0) {
+        res.status(404).json({ error: 'Media file not found.' });
+        return;
+      }
+
+      await deleteMediaFile({
+        storageDriver: rows[0].storage_driver,
+        storageKey: rows[0].storage_key,
+      });
+
+      await pool.query(
+        'DELETE FROM application_media WHERE id = ? AND application_id = ?',
+        [mediaId, applicationId],
+      );
+
+      res.json({ deletedMediaId: mediaId });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
 /* Registered before DELETE /applications/:id so "/samples" is matched explicitly */
 applicationsRouter.delete('/applications/samples', async (_req, res, next) => {
   try {
+    const [mediaRows] = await pool.query(
+      `SELECT m.storage_driver, m.storage_key
+       FROM application_media m
+       INNER JOIN applications a ON a.id = m.application_id
+       WHERE a.is_sample = 1`,
+    );
+
+    for (const row of mediaRows) {
+      await deleteMediaFile({
+        storageDriver: row.storage_driver,
+        storageKey: row.storage_key,
+      }).catch(() => {});
+    }
+
     const [result] = await pool.query(
       'DELETE FROM applications WHERE is_sample = 1',
     );
@@ -201,6 +412,18 @@ applicationsRouter.delete('/applications/samples', async (_req, res, next) => {
 applicationsRouter.delete('/applications/:id', async (req, res, next) => {
   try {
     const id = String(req.params.id ?? '').trim();
+    const [mediaRows] = await pool.query(
+      'SELECT storage_driver, storage_key FROM application_media WHERE application_id = ?',
+      [id],
+    );
+
+    for (const row of mediaRows) {
+      await deleteMediaFile({
+        storageDriver: row.storage_driver,
+        storageKey: row.storage_key,
+      }).catch(() => {});
+    }
+
     const [result] = await pool.query('DELETE FROM applications WHERE id = ?', [
       id,
     ]);
@@ -294,8 +517,14 @@ applicationsRouter.post('/applications/import', async (req, res, next) => {
 
     let addedCount = 0;
     let updatedCount = 0;
+    let mediaToCleanup = [];
 
     if (mode === 'replace') {
+      const [existingMedia] = await conn.query(
+        'SELECT storage_driver, storage_key FROM application_media',
+      );
+      mediaToCleanup = existingMedia;
+
       await conn.query('DELETE FROM applications');
       for (const item of normalizedItems) {
         await conn.query(
@@ -387,10 +616,18 @@ applicationsRouter.post('/applications/import', async (req, res, next) => {
     const [finalRows] = await conn.query(
       'SELECT * FROM applications ORDER BY updated_at DESC',
     );
+    const applications = await attachMediaToApplications(conn, finalRows);
     await conn.commit();
 
+    for (const row of mediaToCleanup) {
+      await deleteMediaFile({
+        storageDriver: row.storage_driver,
+        storageKey: row.storage_key,
+      }).catch(() => {});
+    }
+
     res.json({
-      applications: finalRows.map(mapRowToApplication),
+      applications,
       addedCount,
       updatedCount,
       warnings,

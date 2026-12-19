@@ -8,6 +8,7 @@ Full-stack app for tracking job applications across **Wishlist**, **Applied**, *
 - **Search, Filter & Sort**: Filter applications by company, role, location, notes, or pipeline stage.
 - **MySQL Persistence**: Automatic database and table creation on server startup through a Node.js and Express.js REST API.
 - **JSON & CSV Import/Export**: Download backups or import spreadsheets using merge or replace mode.
+- **Media & File Attachments**: Attach company images or PDF/DOC/TXT files to any application (stored locally in `server/uploads/` or in an AWS S3 private bucket with presigned URLs).
 - **Light & Dark Theme**: Toggleable Editorial Stationery theme saved across sessions.
 
 ## Tech Stack
@@ -68,6 +69,11 @@ DB_USER=root
 DB_PASSWORD=your_mysql_password
 DB_NAME=job_application_tracker
 CORS_ORIGIN=http://localhost:5173
+
+# File storage: "local" saves to server/uploads/, "s3" uploads to AWS S3
+STORAGE_DRIVER=local
+AWS_REGION=ap-southeast-1
+AWS_S3_BUCKET=
 ```
 
 The API server runs `CREATE DATABASE IF NOT EXISTS` and `CREATE TABLE IF NOT EXISTS` automatically on startup. If you prefer creating the table manually first, run `server/schema.sql` in **DBeaver** or **MySQL Workbench**.
@@ -108,4 +114,7 @@ npm run dev
 | `PATCH` | `/api/applications/:id/stage` | Move an application to another stage |
 | `DELETE` | `/api/applications/samples` | Delete all `[Sample]` entries |
 | `DELETE` | `/api/applications/:id` | Delete an application |
+| `POST` | `/api/applications/:id/media` | Upload up to 5 images/files (max 10 MB each) |
+| `GET` | `/api/applications/:id/media/:mediaId` | View or download an attached file (local stream or S3 presigned URL) |
+| `DELETE` | `/api/applications/:id/media/:mediaId` | Delete an attached media file |
 | `POST` | `/api/applications/import` | Merge or replace applications from JSON/CSV |

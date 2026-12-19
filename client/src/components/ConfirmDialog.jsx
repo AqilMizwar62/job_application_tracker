@@ -29,16 +29,15 @@ export function ConfirmDialog({
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-desc"
         tabIndex={-1}
-        className="w-full max-w-md rounded border p-6"
+        className="w-full max-w-md rounded-2xl p-6"
         style={{
           backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-control)',
           boxShadow: 'var(--shadow-modal)',
         }}
       >
         <h2
           id="confirm-dialog-title"
-          className="font-editorial text-xl font-semibold"
+          className="font-editorial text-2xl font-semibold"
           style={{ color: 'var(--ink-primary)' }}
         >
           {title}
@@ -51,27 +50,18 @@ export function ConfirmDialog({
           {message}
         </p>
 
-        <div className="mt-6 flex flex-wrap justify-end gap-2.5">
+        <div className="mt-6 flex flex-wrap justify-end gap-2">
           <button
             type="button"
             onClick={onCancel}
-            className="min-h-[44px] rounded border px-4 py-2 text-sm font-medium"
-            style={{
-              borderColor: 'var(--border-control)',
-              backgroundColor: 'var(--bg-canvas)',
-              color: 'var(--ink-primary)',
-            }}
+            className="btn-ghost min-h-[42px] px-4 py-2 text-sm font-medium"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="min-h-[44px] rounded px-4 py-2 text-sm font-semibold"
-            style={{
-              backgroundColor: 'var(--stage-rejected-ink)',
-              color: '#FFFFFF',
-            }}
+            className="btn-danger min-h-[42px] px-4 py-2 text-sm font-semibold"
           >
             {confirmLabel}
           </button>

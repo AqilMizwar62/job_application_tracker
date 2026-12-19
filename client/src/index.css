@@ -1,46 +1,52 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #FAF8F4;
+  --bg-canvas: #F8F6F1;
+  --bg-lane: #F0EDE5;
   --bg-surface: #FFFFFF;
-  --bg-tray: #F2EFE9;
-  --ink-primary: #1C1B18;
-  --ink-secondary: #57534E;
-  --border-subtle: #E5E0D6;
-  --border-control: #78716C;
-  --accent: #1B4D3E;
-  --accent-hover: #143A2F;
-  --accent-ink: #FAF8F4;
+  --bg-control: #EFECE4;
+  --bg-control-hover: #E5E0D5;
+  --ink-primary: #1A1916;
+  --ink-secondary: #5C5852;
+  --border-subtle: rgba(26, 25, 22, 0.08);
+  --border-input: rgba(26, 25, 22, 0.16);
+  --accent: #1B5E48;
+  --accent-hover: #144A38;
+  --accent-ink: #FAF9F6;
 
   --stage-wishlist-ink: #3F3C37;
-  --stage-wishlist-bg: #EAE6DE;
+  --stage-wishlist-bg: #E7E3D9;
   --stage-applied-ink: #1E4066;
-  --stage-applied-bg: #EBF2FA;
+  --stage-applied-bg: #E6EFFA;
   --stage-interview-ink: #7C4706;
-  --stage-interview-bg: #FDF3E3;
+  --stage-interview-bg: #FCF0DA;
   --stage-offer-ink: #144736;
-  --stage-offer-bg: #E7F4EE;
+  --stage-offer-bg: #E2F2EA;
   --stage-rejected-ink: #8F2323;
-  --stage-rejected-bg: #FCECEC;
+  --stage-rejected-bg: #FBE9E9;
 
-  --shadow-modal: 0 18px 40px -12px rgba(28, 27, 24, 0.18);
-  --backdrop-scrim: rgba(28, 27, 24, 0.45);
+  --shadow-card: 0 1px 2px rgba(26, 25, 22, 0.05), 0 4px 14px -4px rgba(26, 25, 22, 0.06);
+  --shadow-card-hover: 0 2px 6px rgba(26, 25, 22, 0.07), 0 10px 24px -8px rgba(26, 25, 22, 0.1);
+  --shadow-modal: 0 24px 48px -12px rgba(26, 25, 22, 0.22);
+  --backdrop-scrim: rgba(26, 25, 22, 0.42);
 }
 
 [data-theme="dark"] {
-  --bg-canvas: #141413;
-  --bg-surface: #1E1D1B;
-  --bg-tray: #191816;
-  --ink-primary: #F4F1EA;
-  --ink-secondary: #B8B2A6;
-  --border-subtle: #2E2C28;
-  --border-control: #827D73;
+  --bg-canvas: #121211;
+  --bg-lane: #181816;
+  --bg-surface: #21201D;
+  --bg-control: #2A2925;
+  --bg-control-hover: #35332E;
+  --ink-primary: #F3F0E8;
+  --ink-secondary: #ADA79C;
+  --border-subtle: rgba(243, 240, 232, 0.08);
+  --border-input: rgba(243, 240, 232, 0.14);
   --accent: #6EC4A3;
-  --accent-hover: #8AD4B7;
-  --accent-ink: #141413;
+  --accent-hover: #83D2B4;
+  --accent-ink: #0F1714;
 
   --stage-wishlist-ink: #D5CFC4;
-  --stage-wishlist-bg: #292724;
+  --stage-wishlist-bg: #2B2925;
   --stage-applied-ink: #8EBCE8;
   --stage-applied-bg: #172536;
   --stage-interview-ink: #EBB96E;
@@ -50,8 +56,10 @@
   --stage-rejected-ink: #F28B8B;
   --stage-rejected-bg: #331818;
 
-  --shadow-modal: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
-  --backdrop-scrim: rgba(0, 0, 0, 0.65);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.24), 0 6px 16px -6px rgba(0, 0, 0, 0.34);
+  --shadow-card-hover: 0 4px 10px rgba(0, 0, 0, 0.32), 0 14px 28px -10px rgba(0, 0, 0, 0.45);
+  --shadow-modal: 0 24px 56px -12px rgba(0, 0, 0, 0.65);
+  --backdrop-scrim: rgba(0, 0, 0, 0.62);
 }
 
 @layer base {
@@ -103,23 +111,10 @@
     outline-offset: 2px;
   }
 
-  input[type="text"],
-  input[type="url"],
-  input[type="date"],
-  input[type="search"],
-  textarea,
-  select {
-    background-color: var(--bg-surface);
-    color: var(--ink-primary);
-    border: 1px solid var(--border-control);
-    border-radius: 4px;
-    font-family: inherit;
-  }
-
   input::placeholder,
   textarea::placeholder {
     color: var(--ink-secondary);
-    opacity: 0.9;
+    opacity: 0.85;
   }
 }
 
@@ -127,8 +122,138 @@
   font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
 }
 
+.font-arabic {
+  font-family: 'Amiri', 'Traditional Arabic', serif;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* Soft tonal buttons (replaces heavy bordered rectangles) */
+.btn-ghost {
+  background-color: transparent;
+  color: var(--ink-primary);
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  transition: background-color 140ms ease, color 140ms ease, opacity 140ms ease;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background-color: var(--bg-control);
+}
+
+.btn-ghost:active:not(:disabled) {
+  background-color: var(--bg-control-hover);
+}
+
+.btn-ghost-danger {
+  background-color: transparent;
+  color: var(--ink-secondary);
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.btn-ghost-danger:hover:not(:disabled) {
+  background-color: var(--stage-rejected-bg);
+  color: var(--stage-rejected-ink);
+}
+
+.btn-ghost-danger:active:not(:disabled) {
+  background-color: var(--stage-rejected-bg);
+  color: var(--stage-rejected-ink);
+  opacity: 0.85;
+}
+
+.btn-soft {
+  background-color: var(--bg-control);
+  color: var(--ink-primary);
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  transition: background-color 140ms ease, opacity 140ms ease;
+}
+
+.btn-soft:hover:not(:disabled) {
+  background-color: var(--bg-control-hover);
+}
+
+.btn-soft:active:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-danger {
+  background-color: var(--stage-rejected-ink);
+  color: #FFFFFF;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  transition: opacity 140ms ease;
+}
+
+.btn-danger:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+/* Elevated card surface with soft shadow */
+.app-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-card);
+  transition: box-shadow 160ms ease, transform 160ms ease, opacity 140ms ease;
+}
+
+.app-card:hover {
+  box-shadow: var(--shadow-card-hover);
+}
+
+/* Soft-filled form control */
+.field-soft {
+  background-color: var(--bg-control);
+  color: var(--ink-primary);
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  font-family: inherit;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.field-soft:hover:not(:disabled) {
+  background-color: var(--bg-control-hover);
+}
+
+.field-soft:focus {
+  background-color: var(--bg-surface);
+  border-color: var(--border-input);
+}
+
+.field-modal {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-input);
+  border-radius: 0.75rem;
+  font-family: inherit;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.field-modal:focus {
+  background-color: var(--bg-surface);
+  border-color: var(--accent);
 }
 
 .skip-link {
@@ -141,7 +266,7 @@
   color: var(--accent-ink);
   font-weight: 600;
   font-size: 0.875rem;
-  border-radius: 4px;
+  border-radius: 0.5rem;
   text-decoration: none;
 }
 

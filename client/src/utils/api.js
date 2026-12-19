@@ -9,11 +9,12 @@ export class ApiError extends Error {
 
 async function requestJson(url, init) {
   let response;
+  const isFormData = init?.body instanceof FormData;
   try {
     response = await fetch(url, {
       ...init,
       headers: {
-        'Content-Type': 'application/json',
+        ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
         ...(init?.headers ?? {}),
       },
     });
@@ -80,6 +81,28 @@ export async function deleteApplication(id) {
   await requestJson(`/api/applications/${encodeURIComponent(id)}`, {
     method: 'DELETE',
   });
+}
+
+export async function uploadApplicationMedia(applicationId, files) {
+  const formData = new FormData();
+  for (const file of files) {
+    formData.append('files', file);
+  }
+  const data = await requestJson(
+    `/api/applications/${encodeURIComponent(applicationId)}/media`,
+    {
+      method: 'POST',
+      body: formData,
+    },
+  );
+  return data.media;
+}
+
+export async function deleteApplicationMedia(applicationId, mediaId) {
+  await requestJson(
+    `/api/applications/${encodeURIComponent(applicationId)}/media/${encodeURIComponent(mediaId)}`,
+    { method: 'DELETE' },
+  );
 }
 
 export async function clearSampleApplications() {

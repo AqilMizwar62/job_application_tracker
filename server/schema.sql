@@ -21,3 +21,18 @@ CREATE TABLE IF NOT EXISTS applications (
   INDEX idx_applications_stage (stage),
   INDEX idx_applications_updated_at (updated_at)
 );
+
+CREATE TABLE IF NOT EXISTS application_media (
+  id VARCHAR(64) PRIMARY KEY,
+  application_id VARCHAR(64) NOT NULL,
+  file_name VARCHAR(255) NOT NULL,
+  mime_type VARCHAR(120) NOT NULL,
+  file_size INT UNSIGNED NOT NULL,
+  storage_driver ENUM('local', 's3') NOT NULL DEFAULT 'local',
+  storage_key VARCHAR(512) NOT NULL,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX idx_media_application_id (application_id),
+  CONSTRAINT fk_media_application
+    FOREIGN KEY (application_id) REFERENCES applications(id)
+    ON DELETE CASCADE
+);

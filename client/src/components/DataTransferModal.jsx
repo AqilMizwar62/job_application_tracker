@@ -135,20 +135,16 @@ export function DataTransferModal({
         aria-modal="true"
         aria-labelledby="transfer-modal-title"
         tabIndex={-1}
-        className="flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-lg border sm:rounded-md"
+        className="flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-2xl sm:rounded-2xl"
         style={{
           backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-control)',
           boxShadow: 'var(--shadow-modal)',
         }}
       >
-        <div
-          className="flex items-center justify-between border-b px-5 py-4"
-          style={{ borderColor: 'var(--border-subtle)' }}
-        >
+        <div className="flex items-center justify-between px-6 pt-5 pb-3">
           <h2
             id="transfer-modal-title"
-            className="font-editorial text-xl font-semibold"
+            className="font-editorial text-2xl font-semibold"
             style={{ color: 'var(--ink-primary)' }}
           >
             Import &amp; Export
@@ -157,18 +153,14 @@ export function DataTransferModal({
             type="button"
             onClick={onClose}
             aria-label="Close import and export dialog"
-            className="inline-flex h-[44px] w-[44px] items-center justify-center rounded border"
-            style={{
-              borderColor: 'var(--border-control)',
-              backgroundColor: 'var(--bg-canvas)',
-              color: 'var(--ink-primary)',
-            }}
+            className="btn-ghost inline-flex h-[40px] w-[40px] items-center justify-center"
+            style={{ color: 'var(--ink-secondary)' }}
           >
             <CloseIcon />
           </button>
         </div>
 
-        <div className="space-y-6 overflow-y-auto px-5 py-5 pb-8">
+        <div className="space-y-6 overflow-y-auto px-6 pt-2 pb-7">
           <section aria-labelledby="export-heading">
             <h3
               id="export-heading"
@@ -190,12 +182,7 @@ export function DataTransferModal({
                 type="button"
                 disabled={!hasApps}
                 onClick={handleExportJson}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded border px-4 py-2 text-sm font-medium disabled:opacity-45"
-                style={{
-                  borderColor: 'var(--border-control)',
-                  backgroundColor: 'var(--bg-canvas)',
-                  color: 'var(--ink-primary)',
-                }}
+                className="btn-soft inline-flex min-h-[42px] items-center gap-2 px-4 py-2 text-sm font-medium disabled:opacity-45"
               >
                 <DownloadIcon />
                 <span>Download JSON</span>
@@ -205,12 +192,7 @@ export function DataTransferModal({
                 type="button"
                 disabled={!hasApps}
                 onClick={handleExportCsv}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded border px-4 py-2 text-sm font-medium disabled:opacity-45"
-                style={{
-                  borderColor: 'var(--border-control)',
-                  backgroundColor: 'var(--bg-canvas)',
-                  color: 'var(--ink-primary)',
-                }}
+                className="btn-soft inline-flex min-h-[42px] items-center gap-2 px-4 py-2 text-sm font-medium disabled:opacity-45"
               >
                 <DownloadIcon />
                 <span>Download CSV</span>
@@ -235,10 +217,10 @@ export function DataTransferModal({
             </p>
 
             <fieldset className="mt-3 space-y-2">
-              <legend className="text-xs font-semibold" style={{ color: 'var(--ink-primary)' }}>
+              <legend className="text-xs font-medium" style={{ color: 'var(--ink-secondary)' }}>
                 When importing records
               </legend>
-              <label className="flex min-h-[36px] items-center gap-2 text-sm">
+              <label className="flex min-h-[36px] items-center gap-2.5 text-sm">
                 <input
                   type="radio"
                   name="import-mode"
@@ -246,9 +228,9 @@ export function DataTransferModal({
                   checked={importMode === 'merge'}
                   onChange={() => setImportMode('merge')}
                 />
-                <span>Merge with existing applications (update matching company and role)</span>
+                <span>Merge with existing applications</span>
               </label>
-              <label className="flex min-h-[36px] items-center gap-2 text-sm">
+              <label className="flex min-h-[36px] items-center gap-2.5 text-sm">
                 <input
                   type="radio"
                   name="import-mode"
@@ -263,27 +245,20 @@ export function DataTransferModal({
             <div className="mt-4">
               <label
                 htmlFor="import-file-input"
-                className="mb-1.5 block text-xs font-semibold"
-                style={{ color: 'var(--ink-primary)' }}
+                className="mb-1.5 block text-xs font-medium"
+                style={{ color: 'var(--ink-secondary)' }}
               >
                 Choose a .json or .csv file
               </label>
-              <div className="flex flex-wrap items-center gap-3">
-                <input
-                  ref={fileInputRef}
-                  id="import-file-input"
-                  type="file"
-                  accept=".json,.csv,application/json,text/csv"
-                  disabled={isReading}
-                  onChange={handleFileSelect}
-                  className="block w-full rounded border p-2 text-xs"
-                  style={{
-                    borderColor: 'var(--border-control)',
-                    backgroundColor: 'var(--bg-canvas)',
-                    color: 'var(--ink-primary)',
-                  }}
-                />
-              </div>
+              <input
+                ref={fileInputRef}
+                id="import-file-input"
+                type="file"
+                accept=".json,.csv,application/json,text/csv"
+                disabled={isReading}
+                onChange={handleFileSelect}
+                className="field-modal block w-full p-2.5 text-xs"
+              />
               {isReading && (
                 <p role="status" className="mt-2 inline-flex items-center gap-1.5 text-xs">
                   <UploadIcon />
@@ -295,16 +270,14 @@ export function DataTransferModal({
             {feedback && (
               <div
                 role={feedback.kind === 'error' ? 'alert' : 'status'}
-                className="mt-4 rounded border p-3 text-xs"
+                className="mt-4 rounded-xl p-3.5 text-xs"
                 style={
                   feedback.kind === 'error'
                     ? {
-                        borderColor: 'var(--stage-rejected-ink)',
                         backgroundColor: 'var(--stage-rejected-bg)',
                         color: 'var(--stage-rejected-ink)',
                       }
                     : {
-                        borderColor: 'var(--stage-offer-ink)',
                         backgroundColor: 'var(--stage-offer-bg)',
                         color: 'var(--stage-offer-ink)',
                       }

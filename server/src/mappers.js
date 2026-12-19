@@ -6,7 +6,20 @@ function toIsoString(value) {
   return Number.isNaN(parsed.getTime()) ? String(value) : parsed.toISOString();
 }
 
-export function mapRowToApplication(row) {
+export function mapRowToMedia(row) {
+  return {
+    id: row.id,
+    applicationId: row.application_id,
+    fileName: row.file_name,
+    mimeType: row.mime_type,
+    fileSize: Number(row.file_size ?? 0),
+    storageDriver: row.storage_driver === 's3' ? 's3' : 'local',
+    createdAt: toIsoString(row.created_at),
+    url: `/api/applications/${encodeURIComponent(row.application_id)}/media/${encodeURIComponent(row.id)}`,
+  };
+}
+
+export function mapRowToApplication(row, media = []) {
   return {
     id: row.id,
     company: row.company,
@@ -21,5 +34,6 @@ export function mapRowToApplication(row) {
     isSample: row.is_sample === 1 ? true : undefined,
     createdAt: toIsoString(row.created_at),
     updatedAt: toIsoString(row.updated_at),
+    media,
   };
 }

@@ -31,19 +31,16 @@ export function Toolbar({
       className="border-b"
       style={{
         borderColor: 'var(--border-subtle)',
-        backgroundColor: 'var(--bg-tray)',
+        backgroundColor: 'var(--bg-canvas)',
       }}
     >
-      <div className="mx-auto flex max-w-[1400px] flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-3.5 px-4 pt-2 pb-5 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
             aria-label="Application view mode"
-            className="inline-flex rounded border p-1"
-            style={{
-              borderColor: 'var(--border-control)',
-              backgroundColor: 'var(--bg-surface)',
-            }}
+            className="inline-flex rounded-xl p-1"
+            style={{ backgroundColor: 'var(--bg-lane)' }}
           >
             <button
               type="button"
@@ -54,7 +51,7 @@ export function Toolbar({
               tabIndex={viewMode === 'kanban' ? 0 : -1}
               onClick={() => onChangeView('kanban')}
               onKeyDown={(e) => handleTabKeyDown(e, 'kanban')}
-              className="inline-flex min-h-[38px] items-center gap-2 rounded-xs px-3 py-1.5 text-sm font-medium transition-colors duration-120"
+              className="inline-flex min-h-[38px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all duration-150"
               style={
                 viewMode === 'kanban'
                   ? {
@@ -63,12 +60,12 @@ export function Toolbar({
                     }
                   : {
                       backgroundColor: 'transparent',
-                      color: 'var(--ink-primary)',
+                      color: 'var(--ink-secondary)',
                     }
               }
             >
               <KanbanIcon />
-              <span>Kanban board</span>
+              <span>Board</span>
             </button>
 
             <button
@@ -80,7 +77,7 @@ export function Toolbar({
               tabIndex={viewMode === 'table' ? 0 : -1}
               onClick={() => onChangeView('table')}
               onKeyDown={(e) => handleTabKeyDown(e, 'table')}
-              className="inline-flex min-h-[38px] items-center gap-2 rounded-xs px-3 py-1.5 text-sm font-medium transition-colors duration-120"
+              className="inline-flex min-h-[38px] items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all duration-150"
               style={
                 viewMode === 'table'
                   ? {
@@ -89,12 +86,12 @@ export function Toolbar({
                     }
                   : {
                       backgroundColor: 'transparent',
-                      color: 'var(--ink-primary)',
+                      color: 'var(--ink-secondary)',
                     }
               }
             >
               <TableIcon />
-              <span>Table view</span>
+              <span>Table</span>
             </button>
           </div>
 
@@ -108,18 +105,18 @@ export function Toolbar({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:flex lg:flex-wrap lg:items-end">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3 lg:flex lg:flex-wrap lg:items-end">
           <div className="min-w-0 lg:w-64">
             <label
               htmlFor="app-search"
-              className="mb-1 block text-xs font-medium"
+              className="mb-1 block px-1 text-[11px] font-medium"
               style={{ color: 'var(--ink-secondary)' }}
             >
-              Search company, role, or notes
+              Search
             </label>
             <div className="relative flex items-center">
               <span
-                className="pointer-events-none absolute left-3"
+                className="pointer-events-none absolute left-3.5"
                 style={{ color: 'var(--ink-secondary)' }}
               >
                 <SearchIcon />
@@ -129,15 +126,15 @@ export function Toolbar({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Filter applications..."
-                className="min-h-[44px] w-full pl-9 pr-10 text-sm"
+                placeholder="Company, role, or notes..."
+                className="field-soft min-h-[42px] w-full pl-10 pr-10 text-sm"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => onSearchChange('')}
                   aria-label="Clear search query"
-                  className="absolute right-1 inline-flex h-[38px] w-[38px] items-center justify-center rounded"
+                  className="btn-ghost absolute right-1 inline-flex h-[34px] w-[34px] items-center justify-center"
                   style={{ color: 'var(--ink-secondary)' }}
                 >
                   <CloseIcon />
@@ -146,19 +143,19 @@ export function Toolbar({
             </div>
           </div>
 
-          <div className="min-w-0 lg:w-44">
+          <div className="min-w-0 lg:w-40">
             <label
               htmlFor="stage-filter"
-              className="mb-1 block text-xs font-medium"
+              className="mb-1 block px-1 text-[11px] font-medium"
               style={{ color: 'var(--ink-secondary)' }}
             >
-              Stage filter
+              Stage
             </label>
             <select
               id="stage-filter"
               value={stageFilter}
               onChange={(e) => onStageFilterChange(e.target.value)}
-              className="min-h-[44px] w-full px-3 text-sm"
+              className="field-soft min-h-[42px] w-full px-3 text-sm"
             >
               <option value="all">All stages</option>
               {STAGES.map((stage) => (
@@ -172,10 +169,10 @@ export function Toolbar({
           <div className="min-w-0 lg:w-48">
             <label
               htmlFor="sort-order"
-              className="mb-1 block text-xs font-medium"
+              className="mb-1 block px-1 text-[11px] font-medium"
               style={{ color: 'var(--ink-secondary)' }}
             >
-              Sort by
+              Sort
             </label>
             <select
               id="sort-order"
@@ -184,11 +181,11 @@ export function Toolbar({
                 const [nextKey, nextDir] = e.target.value.split(':');
                 onSortChange(nextKey, nextDir);
               }}
-              className="min-h-[44px] w-full px-3 text-sm"
+              className="field-soft min-h-[42px] w-full px-3 text-sm"
             >
               <option value="updatedAt:desc">Recently updated</option>
-              <option value="appliedDate:desc">Applied date (newest)</option>
-              <option value="appliedDate:asc">Applied date (oldest)</option>
+              <option value="appliedDate:desc">Applied (newest)</option>
+              <option value="appliedDate:asc">Applied (oldest)</option>
               <option value="company:asc">Company (A to Z)</option>
               <option value="stage:asc">Pipeline stage</option>
             </select>
@@ -197,26 +194,21 @@ export function Toolbar({
       </div>
 
       {hasSamples && (
-        <div
-          className="border-t px-4 py-2 sm:px-6"
-          style={{
-            borderColor: 'var(--border-subtle)',
-            backgroundColor: 'var(--bg-surface)',
-          }}
-        >
-          <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-2 text-xs">
-            <span style={{ color: 'var(--ink-secondary)' }}>
-              Sample template entries are active. They are labeled [Sample] so you can clear them anytime.
+        <div className="mx-auto max-w-[1440px] px-4 pb-4 sm:px-8">
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-2.5 text-xs"
+            style={{
+              backgroundColor: 'var(--bg-lane)',
+              color: 'var(--ink-secondary)',
+            }}
+          >
+            <span>
+              Sample template entries are active. They are labeled [Sample] so you can remove them anytime.
             </span>
             <button
               type="button"
               onClick={onClearSamples}
-              className="min-h-[36px] rounded border px-2.5 py-1 font-medium"
-              style={{
-                borderColor: 'var(--border-control)',
-                color: 'var(--ink-primary)',
-                backgroundColor: 'var(--bg-canvas)',
-              }}
+              className="btn-soft min-h-[34px] px-3 py-1 font-medium"
             >
               Clear sample entries
             </button>

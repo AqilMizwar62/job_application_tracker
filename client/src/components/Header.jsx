@@ -8,39 +8,28 @@ export function Header({
   onOpenAdd,
 }) {
   return (
-    <header
-      className="border-b"
-      style={{
-        borderColor: 'var(--border-subtle)',
-        backgroundColor: 'var(--bg-canvas)',
-      }}
-    >
-      <div className="mx-auto flex max-w-[1400px] flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <header style={{ backgroundColor: 'var(--bg-canvas)' }}>
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 pt-6 pb-3 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
           <h1
-            className="font-editorial text-[1.65rem] font-semibold tracking-tight sm:text-[1.85rem]"
+            className="font-editorial text-[1.75rem] font-semibold tracking-tight sm:text-[2rem]"
             style={{ color: 'var(--ink-primary)' }}
           >
             Job Tracker
           </h1>
           <span
-            className="tabular-nums text-sm font-medium"
+            className="tabular-nums text-sm"
             style={{ color: 'var(--ink-secondary)' }}
           >
-            {totalCount} {totalCount === 1 ? 'application' : 'applications'} tracked
+            {totalCount} {totalCount === 1 ? 'role' : 'roles'}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={onOpenTransfer}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded border px-3.5 py-2 text-sm font-medium transition-colors duration-120 hover:opacity-85 active:translate-y-px"
-            style={{
-              borderColor: 'var(--border-control)',
-              backgroundColor: 'var(--bg-surface)',
-              color: 'var(--ink-primary)',
-            }}
+            className="btn-ghost inline-flex min-h-[42px] items-center gap-2 px-3 py-2 text-sm font-medium"
           >
             <TransferIcon />
             <span>Import / Export</span>
@@ -51,12 +40,7 @@ export function Header({
             onClick={onToggleTheme}
             aria-pressed={theme === 'dark'}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded border px-3.5 py-2 text-sm font-medium transition-colors duration-120 hover:opacity-85 active:translate-y-px"
-            style={{
-              borderColor: 'var(--border-control)',
-              backgroundColor: 'var(--bg-surface)',
-              color: 'var(--ink-primary)',
-            }}
+            className="btn-ghost inline-flex min-h-[42px] items-center gap-2 px-3 py-2 text-sm font-medium"
           >
             {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
             <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
@@ -65,11 +49,7 @@ export function Header({
           <button
             type="button"
             onClick={onOpenAdd}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded px-4 py-2 text-sm font-semibold transition-colors duration-120 active:translate-y-px"
-            style={{
-              backgroundColor: 'var(--accent)',
-              color: 'var(--accent-ink)',
-            }}
+            className="btn-primary inline-flex min-h-[42px] items-center gap-2 px-4 py-2 text-sm font-semibold"
           >
             <PlusIcon />
             <span>Add application</span>
