@@ -18,6 +18,7 @@ Full-stack app for tracking job applications across **Wishlist**, **Applied**, *
 | Frontend (`client/`) | React.js 19, Vite 6, Tailwind CSS v4 |
 | Backend (`server/`) | Node.js, Express.js 5, `mysql2` |
 | Database | MySQL (`job_application_tracker.applications`) |
+| Containers | Docker & Docker Compose (Nginx multi-stage frontend, Node.js 22 Alpine API, MySQL 8.0) |
 | Testing | Vitest (frontend & backend unit tests) |
 
 ## Project Structure
@@ -25,6 +26,9 @@ Full-stack app for tracking job applications across **Wishlist**, **Applied**, *
 ```text
 job application tracker/
 ├── client/                  # React.js + Vite + Tailwind CSS UI
+│   ├── .dockerignore
+│   ├── Dockerfile           # Multi-stage build (Node 22 + Nginx Alpine)
+│   ├── nginx.conf           # Serves dist/ and proxies /api to server:4000
 │   ├── index.html
 │   ├── package.json
 │   ├── vite.config.js       # Proxies /api to http://localhost:4000
@@ -37,8 +41,10 @@ job application tracker/
 │       ├── utils/           # api.js, storage.js, importExport.js, importExport.test.js
 │       └── components/      # Header, Toolbar, KanbanBoard, ApplicationTable, modals, icons
 ├── server/                  # Node.js + Express.js + MySQL API
+│   ├── .dockerignore
 │   ├── .env                 # Local MySQL credentials (ignored by Git)
 │   ├── .env.example
+│   ├── Dockerfile           # Node 22 Alpine API container
 │   ├── package.json
 │   ├── schema.sql
 │   └── src/
@@ -51,6 +57,7 @@ job application tracker/
 │       ├── validation.test.js
 │       └── routes/applications.js
 ├── .gitignore
+├── docker-compose.yml       # Orchestrates MySQL, Express API, and Nginx frontend
 ├── package.json             # Root scripts to run client & server together
 └── README.md
 ```
@@ -92,6 +99,31 @@ npm run dev
 
 - **Frontend (React.js)**: `http://localhost:5173`
 - **Backend (Express.js API)**: `http://localhost:4000`
+
+## Run with Docker
+
+You can run the full 3-container stack (MySQL 8.0, Express.js API, and React + Nginx) without installing MySQL locally.
+
+### Start the Stack
+
+```bash
+docker compose up --build
+```
+
+Add `-d` (`docker compose up -d --build`) to run containers in the background.
+
+- **App (Nginx + React)**: `http://localhost:8081` (proxies `/api/*` to the `server` container on port `4000`)
+- **MySQL 8.0**: runs on the internal Docker network as `db:3306` (also mapped to host port `localhost:3308` for DBeaver / MySQL Workbench)
+- **Persistence**: database rows are stored in the `mysql_data` volume and uploaded attachments in the `uploads_data` volume
+
+### Handy Docker Commands
+
+| Command | Description |
+|---|---|
+| `docker compose ps` | Check container status and healthchecks |
+| `docker compose logs -f server` | Follow Express.js API logs |
+| `docker compose down` | Stop and remove containers (keeps volumes/data) |
+| `docker compose down -v` | Stop containers and wipe volumes (fresh empty DB) |
 
 ## Available Scripts
 
