@@ -439,15 +439,10 @@ export default function App() {
       >
         <div className="mx-auto flex max-w-[1440px] flex-col items-center gap-2 text-center">
           <p
-            lang="ar"
-            dir="rtl"
-            className="font-arabic text-xl leading-loose sm:text-2xl"
-            style={{ color: 'var(--ink-primary)' }}
+            className="font-editorial text-sm italic sm:text-base"
+            style={{ color: 'var(--ink-secondary)' }}
           >
-            رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ
-          </p>
-          <p className="max-w-lg text-xs" style={{ color: 'var(--ink-secondary)' }}>
-            "My Lord, indeed I am in need of whatever good You send down to me." (Al-Qasas 28:24)
+            Success belongs to those who work for it
           </p>
           {announcement && (
             <span
